@@ -1,0 +1,73 @@
+/* Kemora Closet. Tape-measure yellow always means "measured" or "your size", nothing else. */
+:root{--ink:#231815;--brand:#7A2E1F;--soft:#6B5A54;--mist:#F1F3F3;--cloth:#E4EAEB;--line:#D3D8D9;--tape:#F7CF3E;--tapesoft:#FDF3C9;--good:#17663F;--warn:#7A4B00;--bad:#A3212B;--head:"Syne","Trebuchet MS",system-ui,sans-serif}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.12;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(28px,7.4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+h1:focus,h2:focus{outline:none}
+p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.narrow{max-width:640px}
+.page{padding-top:22px;padding-bottom:70px}
+.small{font-size:14px;color:var(--soft)}
+.top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px}
+.top b,.top .home{font:800 16px/1.1 var(--head);white-space:nowrap;letter-spacing:-.02em;text-decoration:none;color:var(--brand)}
+.top button,.top a.link{border:0;background:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.top nav{display:flex;gap:14px}
+@media (max-width:360px){.top .home,.top b{font-size:14px;white-space:normal;min-width:0}.top nav{gap:11px}.top .wrap{gap:10px}}
+section{margin-top:32px}.page>section:first-child{margin-top:0}
+.other+.small,.main+.small,.tick+.small{margin-top:9px}
+.lead{margin-top:8px;font-size:17px;max-width:56ch}
+.main,.other{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;margin-top:12px;padding:11px 18px;border-radius:8px;font-weight:700;text-align:center;text-decoration:none;border:2px solid var(--brand)}
+.main{background:var(--brand);color:#fff}.other{background:#fff;color:var(--brand)}
+.risk{border-color:var(--bad);color:var(--bad)}.risk.sure{background:var(--bad);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.plain{border:0;background:none;padding:0 2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+label{display:block;font-weight:600;margin-top:16px;min-width:0}
+label .small{display:block;font-weight:400}
+.field{display:block;width:100%;min-width:0;min-height:50px;margin-top:5px;padding:10px 13px;border:1.5px solid #8A7D78;border-radius:8px;background:#fff;font-size:16px;font-weight:400}
+textarea.field{min-height:84px}
+.tick{display:flex;gap:11px;align-items:flex-start;font-weight:400}
+.tick input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--brand)}
+.err{color:var(--bad);font-weight:600;margin-top:12px}.err:empty{display:none}
+.tell{border-radius:8px;padding:13px 16px;margin-top:16px;background:var(--mist)}
+.tell.warn{background:#FCEBD3;color:var(--warn)}.tell.good{background:#DDF1E5;color:var(--good)}.tell.bad{background:#FBE3E3;color:var(--bad)}
+.tell strong{display:block}
+.sum{border-top:2px solid var(--ink);margin-top:16px;padding-top:8px}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:5px 0}
+.sum dd{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-weight:600}
+.sum .all{border-top:1px solid var(--line);margin-top:5px;padding-top:9px;font-size:18px}
+.rows{border-top:2px solid var(--ink);margin-top:10px}
+.rows>li{border-bottom:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+summary{list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400}details[open]>summary::after{content:"−"}
+
+/* garments hang on a plain backdrop until there are photos */
+.sketch,.shot{display:block;width:100%;aspect-ratio:4/5;border-radius:8px;background:var(--cloth);object-fit:cover}
+.sketch{display:grid;place-items:center}
+.sketch svg{width:78%;height:88%}
+.sketch g{stroke:rgb(35 24 21/.55);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.sketch .s{fill:none;stroke:rgb(35 24 21/.3)}.sketch .dark .s{stroke:rgb(255 255 255/.32)}
+.sketch .l{fill:none;stroke:#231815;stroke-width:3}.sketch .d{fill:#231815}
+.swatch{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgb(35 24 21/.35);flex:none}
+.swatch.print{background:conic-gradient(#1F5D8C 0 25%,#E9A32B 0 50%,#B0301F 0 75%,#F3E6C8 0)}
+
+/* the tape measure */
+.tape{position:relative;height:34px;margin-top:6px;border-radius:3px;overflow:hidden;background:var(--tapesoft)}
+.tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgb(35 24 21/.55) 0 1px,transparent 1px var(--inch)) 0 100%/100% 9px no-repeat;pointer-events:none}
+.tape i{position:absolute;inset:0 auto 0 0;background:var(--tape)}
+.tape b{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.tape.over i{background:#F1B7B0}
+.measure{margin-top:14px}.measure p{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.fit{display:inline-block;background:var(--tape);color:var(--ink);font-weight:700;border-radius:3px;padding:2px 8px;font-size:14px}
+
+#note{position:fixed;left:16px;right:16px;bottom:20px;max-width:460px;margin:auto;background:var(--ink);color:#fff;border-radius:8px;padding:14px 18px;z-index:9}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

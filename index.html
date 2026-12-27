@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Ready-to-wear and pre-orders from Kemora Closet. See the sizes left, find your size for each style, and track your order.">
+<title>Kemora Closet</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%237A2E1F'/><path d='M50 44v-6q9-2 8-10t-9-6-8 8M50 44l34 26q2 6-4 6H20q-6 0-4-6z' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.intro{display:grid;gap:18px;padding:26px 0 6px}
+.finder{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:4px;padding:16px 16px 24px;text-align:left;background:repeating-linear-gradient(90deg,rgb(35 24 21/.6) 0 1.5px,transparent 1.5px 14px) 0 100%/100% 10px no-repeat,var(--tape)}
+.finder strong{display:block;font:700 18px/1.2 var(--head)}.finder span{font-size:15px}.finder>b{margin-left:auto;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:18px -18px 0;padding:3px 18px 8px}
+.chipb{flex:none;min-height:44px;padding:0 15px;border:1.5px solid var(--line);border-radius:22px;background:#fff;font-weight:600}
+.chipb[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chipb.mine[aria-pressed=true]{background:var(--tape);border-color:var(--tape);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px;margin-top:14px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}.intro{grid-template-columns:1.2fr 1fr;align-items:center}.style{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}.style>.photos{position:sticky;top:76px}}
+.card{display:block;text-decoration:none;position:relative}
+.card h3{margin-top:9px;line-height:1.25}.card h3+p{margin-top:2px}
+.card s,.price s{color:var(--soft);font-weight:400;margin-left:6px}
+.card .fit{position:absolute;left:8px;top:8px}
+.flag{position:absolute;right:8px;top:8px;background:#fff;border-radius:3px;padding:2px 8px;font-size:13px;font-weight:700}
+.price{font-size:20px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.photos .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.photos .strip>*{flex:0 0 100%;scroll-snap-align:start}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.colour{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border:1.5px solid var(--line);border-radius:22px;background:#fff}
+.colour[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.size{min-height:56px;padding:5px 4px;border:1.5px solid #8A7D78;border-radius:6px;background:#fff;line-height:1.2}
+.size b{display:block}.size span{font-size:13px;color:var(--soft)}
+.size.none{border-style:dashed;border-color:var(--line)}.size.none b{color:var(--soft);font-weight:400}
+.size.yours{background:var(--tapesoft);border-color:#C79F12}
+.size[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}.size[aria-pressed=true] b,.size[aria-pressed=true] span{color:#fff}
+.answer{border:2px solid var(--ink);border-radius:8px;padding:16px;margin-top:14px}
+.line{display:grid;grid-template-columns:74px 1fr auto;gap:12px;padding:13px 0;align-items:start}
+.line .shot,.line .sketch{border-radius:5px}
+.line strong{display:block;line-height:1.3}
+.photos+div{margin-top:4px}.ask{margin-top:12px;border:0;border-left:8px solid var(--tape);padding-left:12px}.ask summary{min-height:44px;text-decoration:underline;text-underline-offset:4px}.ask>summary::after{content:none!important}
+.step{display:inline-grid;grid-template-columns:44px 30px 44px;align-items:center;text-align:center;border:1.5px solid var(--line);border-radius:6px;margin-top:6px}.step button{border:0;background:none;min-height:42px;font-size:20px}
+.stages{margin-top:14px}.stages li{position:relative;padding:0 0 18px 32px}
+.stages li::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:12px;border-radius:50%;border:2px solid var(--soft);background:#fff;z-index:1}
+.stages li::after{content:"";position:absolute;left:11px;top:14px;bottom:-6px;width:2px;background:var(--line)}
+.stages li:last-child::after{display:none}
+.stages .did::before{background:var(--good);border-color:var(--good)}.stages .now::before{background:var(--brand);border-color:var(--brand);box-shadow:0 0 0 4px #F3DCD5}.stages .now{font-weight:700}
+.stages span{display:block;font-weight:400}
+.reasons{display:grid;gap:8px}
+details{border-bottom:1px solid var(--line)}summary{min-height:50px;display:flex;align-items:center;font-weight:600;cursor:pointer}details p{padding-bottom:14px}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.file:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="home" href="#/" id="name">Kemora Closet</a><nav aria-label="Shop"><a class="link" href="#/find">My order</a><a class="link" href="#/bag" id="bag">Bag</a></nav></div></header>
+<main id="view"><div class="wrap page"><p>Opening the shop…</p></div></main>
+<div id="note" role="status" hidden></div>
+<script src="app.js"></script>
+<script>
+let shop = null, timer, seq = 0, category = 'All', mineOnly = false, checkoutKey = '';
+const keep = { get: k => { try { return JSON.parse(localStorage.getItem('kemora_' + k)); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem('kemora_' + k) : localStorage.setItem('kemora_' + k, JSON.stringify(v)); } catch (e) { /* private browsing */ } } };
+let bag = keep.get('bag') || [], body = keep.get('body') || {}, orders = keep.get('orders') || {}; // orders: {id: phone}
+const show = (...kids) => { clearInterval(timer); $('view').replaceChildren(...kids.flat(9).filter(Boolean)); scrollTo(0, 0); $('view').querySelector('h1')?.focus({ preventScroll: true }); };
+const page = (...kids) => show(el('div', { className: 'wrap narrow page' }, ...kids));
+const chat = (text, label = 'Message us on WhatsApp') => shop?.whatsapp ? link(label, wa(shop.whatsapp, text), 'other') : null;
+const styleOf = id => shop.styles.find(s => s.id === id);
+const find = sku => { for (const s of shop.styles) { const i = s.items.find(x => x.sku === sku); if (i) return { s, i }; } return null; };
+const drawBag = () => { const n = bag.reduce((t, l) => t + l.qty, 0); $('bag').textContent = n ? 'Bag (' + n + ')' : 'Bag'; };
+const saveBag = () => { keep.set('bag', bag); drawBag(); };
+const loadShop = async () => { shop = await ask('shop', []); $('name').textContent = shop.name; };
+const fitOf = s => findSize(s.chart, body);
+const canBuy = i => i.left > 0 || i.pre > 0;
+const price = s => el('p', { className: 'price' }, naira(s.price), s.was > 0 && el('s', { textContent: naira(s.was) }));
+
+// ---- home
+function home() {
+  const cats = ['All', ...new Set(shop.styles.map(s => s.category))], measured = ['bust', 'waist', 'hips'].every(k => body[k] > 0);
+  if (!cats.includes(category)) category = 'All';
+  const grid = el('ul', { className: 'grid' }), none = el('div');
+  const draw = () => {
+    const list = shop.styles.filter(s => (category === 'All' || s.category === category) && (!mineOnly || mySize(s))).sort((a, b) => rank(a) - rank(b));
+    grid.replaceChildren(...list.map(s => el('li', {}, card(s))));
+    none.replaceChildren(...(list.length ? [] : [tell('', 'Nothing in your size here', 'Try another group, or show every size.')]));
+    chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mine ? mineOnly : b.textContent === category));
+  };
+  const chips = el('div', { className: 'chips', attrs: { role: 'group', 'aria-label': 'Show' } }, measured && Object.assign(button('In my size', () => { mineOnly = !mineOnly; draw(); }, 'chipb mine')), cats.map(c => button(c, () => { category = c; draw(); }, 'chipb')));
+  if (measured) chips.firstChild.dataset.mine = 1; else mineOnly = false;
+  show(el('div', { className: 'wrap page', style: 'padding-top:0' }, el('div', { className: 'intro' }, el('div', {}, h('h1', 'Buy the size that fits you, not the size you guess'), p('Every size shown is really here, or open for pre-order.', 'lead')),
+    el('button', { type: 'button', className: 'finder', onclick: () => { location.hash = '#/size'; } }, el('div', {}, el('strong', { textContent: measured ? 'Your size is marked on every style' : 'Find your size' }), el('span', { textContent: measured ? 'Bust ' + body.bust + ', waist ' + body.waist + ', hips ' + body.hips + ' inches' : 'Three measurements, and we check each style' })), el('b', { textContent: measured ? 'Change' : 'Start' }))),
+    chips, grid, none, shop.questions.length ? el('section', { className: 'narrow' }, h('h2', 'Questions people ask'), el('div', { className: 'rows' }, shop.questions.map(q => el('details', {}, el('summary', { textContent: q.q }), p(q.a))))) : null, el('div', { className: 'narrow' }, chat('Hello, I have a question.'))));
+  draw();
+}
+const rank = s => s.items.some(i => i.left > 0) ? 0 : s.items.some(i => i.pre > 0) ? 1 : 2;
+const mySize = s => { const f = fitOf(s); return f.state === 'fits' && s.items.some(i => i.size === f.size && canBuy(i)) ? f.size : ''; };
+function card(s) {
+  const i = s.items.find(canBuy) || s.items[0], mine = mySize(s), r = rank(s), sizes = new Set(s.items.filter(x => r ? x.pre > 0 : x.left > 0).map(x => x.size));
+  return el('a', { className: 'card', href: '#/style/' + s.id }, picture(s.photos[0], s.category, i.colour, s.name), mine && el('span', { className: 'fit', textContent: 'Yours: ' + mine }), r === 1 && el('span', { className: 'flag', textContent: 'Pre-order' }), r === 2 && el('span', { className: 'flag', textContent: 'Sold out' }), !r && s.was > 0 && !mine && el('span', { className: 'flag', textContent: 'Sale' }),
+    h('h3', s.name), el('p', {}, naira(s.price), s.was > 0 && el('s', { textContent: naira(s.was) })), p(r === 2 ? 'Join the waiting list' : sizes.size === 1 ? [...sizes][0] + ' only' : plural(sizes.size, 'size') + (r ? ' open' : ' left'), 'small'));
+}
+
+// ---- Size Finder
+const PART = { bust: ['Bust', 'Around the fullest part'], waist: ['Waist', 'Around the smallest part'], hips: ['Hips', 'Around the widest part'] };
+/** Three boxes. Returns {row, read}: read gives the measurements, or throws. */
+function bodyFields() {
+  const box = {};
+  const row = el('div', { className: 'three' }, Object.keys(PART).map(k => field(PART[k][0], box[k] = el('input', { type: 'number', inputMode: 'decimal', min: 18, max: 80, step: .25, value: body[k] || '', placeholder: 'in' }))));
+  return { row, read: need => { const out = {}; for (const k in PART) { const v = Number(box[k].value || 0); if (!v && need.includes(k)) throw new Error('Enter your ' + k + '.'); if (v && (v < 18 || v > 80)) throw new Error('Check your ' + k + '. Use inches, not centimetres.'); if (v) out[k] = v; } return out; } };
+}
+const howTo = () => el('details', {}, el('summary', { textContent: 'How to measure' }), p('Use a tape, in inches, over light clothes. Bust: around the fullest part. Waist: around the smallest part. Hips: around the widest part. Keep the tape flat and not tight.'));
+const saveBody = b => { body = b; keep.set('body', b); };
+function sizePage() {
+  const f = bodyFields(), error = errorLine();
+  page(h('h1', 'Find your size'), p('Size labels are not the same everywhere. We measured every garment, so we can tell you the right size for each style.', 'lead'),
+    el('form', { noValidate: true, onsubmit: e => { e.preventDefault(); try { saveBody(f.read(['bust', 'waist', 'hips'])); location.hash = '#/'; note('Your size is now marked on every style.'); } catch (x) { error.textContent = x.message; } } }, f.row, howTo(), error, el('button', { className: 'main', textContent: 'Show my sizes' })), p('Your measurements stay on this phone. We only save them if you say yes when you order.', 'small'),
+    Object.keys(body).length ? button('Clear my measurements', () => { saveBody({}); sizePage(); note('Cleared from this phone.'); }, 'plain') : null);
+}
+/** The body against the garment, on a tape. */
+function tapeRow(k, chart) {
+  const fits = chart[k], mine = body[k];
+  if (!(fits > 0) || !(mine > 0)) return null;
+  const lo = Math.min(fits, mine) - 8, all = Math.max(fits, mine) + 4 - lo, t = el('div', { className: 'tape' + (mine > fits ? ' over' : ''), attrs: { 'aria-hidden': 'true' } }, el('i'), el('b'));
+  t.style.setProperty('--inch', 100 / all + '%'); t.firstChild.style.width = (fits - lo) / all * 100 + '%'; t.lastChild.style.left = (mine - lo) / all * 100 + '%';
+  return el('div', { className: 'measure' }, el('p', {}, el('strong', { textContent: PART[k][0] + ': you are ' + mine }), el('span', { textContent: mine > fits ? 'too small by ' + (mine - fits) : 'fits up to ' + fits })), t);
+}
+function finderBox(s, colour, choose) {
+  const f = fitOf(s);
+  if (f.state === 'unmeasured') return tell('', 'We have not measured this style yet', 'Ask us on WhatsApp before you order.');
+  if (f.state === 'missing') {
+    const x = bodyFields(), error = errorLine();
+    return el('details', { className: 'ask' }, el('summary', { textContent: 'Not sure of your size? Find it' }), el('form', { noValidate: true, onsubmit: e => { e.preventDefault(); try { saveBody(x.read(f.need)); choose(); } catch (z) { error.textContent = z.message; } } }, x.row, p('Inches. Bust at the fullest part, waist at the smallest, hips at the widest.', 'small'), error, el('button', { className: 'main', textContent: 'Find my size' })));
+  }
+  if (f.state === 'none') { const big = s.chart.at(-1); return el('div', { className: 'answer' }, h('h3', 'This style will not fit you well'), p('Our biggest size here is ' + big.size + '. Please choose another style.'), ['bust', 'waist', 'hips'].map(k => tapeRow(k, big)), link('See what comes in my size', '#/', 'other')); }
+  const c = s.chart.find(x => x.size === f.size), i = s.items.find(x => x.size === f.size && x.colour === colour), other = s.items.find(x => x.size === f.size && x.colour !== colour && x.left > 0);
+  return el('div', { className: 'answer' }, el('h3', {}, 'Your size here is ', el('span', { className: 'fit', textContent: f.size })), p(f.loose ? 'It may be loose on you. It is the smallest size we have.' : f.roomier ? 'Want it roomier? Take ' + f.roomier + '.' : 'This is our biggest size.', 'small'),
+    ['bust', 'waist', 'hips'].map(k => tapeRow(k, c)), i && !canBuy(i) && p(f.size + ' is sold out in ' + colour + '.' + (other ? ' It is here in ' + other.colour + '.' : ''), 'small'), el('a', { className: 'plain', href: '#/size', textContent: 'Change my measurements' }));
+}
+
+// ---- one style
+function stylePage(id, colour, picked) {
+  const s = styleOf(id);
+  if (!s) return page(h('h1', 'That style is not on sale'), link('See everything', '#/'));
+  const colours = [...new Set(s.items.map(i => i.colour))], f = fitOf(s), here = c => s.items.filter(i => i.colour === c);
+  const start = colour || colours.find(c => here(c).some(i => i.size === f.size && canBuy(i))) || colours.find(c => here(c).some(canBuy)) || colours[0];
+  const act = el('div'), sizes = el('div', { className: 'sizes', attrs: { role: 'group', 'aria-label': 'Size' } });
+  let item = null;
+  const redraw = (c, z) => { const y = scrollY; stylePage(id, c, z); scrollTo(0, y); };
+  const pick = i => { item = i; sizes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sku === i.sku)); act.replaceChildren(...actions(s, i, f)); };
+  sizes.append(...here(start).map(i => { const b = el('button', { type: 'button', className: 'size' + (canBuy(i) ? '' : ' none') + (f.state === 'fits' && f.size === i.size ? ' yours' : ''), onclick: () => pick(i), attrs: { 'aria-pressed': 'false' } }, el('b', { textContent: i.size }), el('span', { textContent: i.left > 0 ? (i.left > 3 ? 'In stock' : i.left + ' left') : i.pre > 0 ? 'Pre-order' : 'Sold out' })); b.dataset.sku = i.sku; return b; }));
+  const pics = s.photos.length ? s.photos.map((u, n) => picture(u, s.category, start, s.name + ', photo ' + (n + 1))) : [sketch(s.category, start, s.name)];
+  act.append(p('Choose a size to order.', 'small')); act.style.marginTop = '12px';
+  show(el('div', { className: 'wrap page' }, link('All styles', '#/', 'plain'), el('div', { className: 'style' }, el('div', { className: 'photos' }, el('div', { className: 'strip' }, pics), !s.photos.length && p('Drawing only. Ask us for photos.', 'small'), s.video && link('Watch the video', s.video, 'other')),
+    el('div', {}, h('h1', s.name), price(s), el('section', { style: 'margin-top:18px' }, h('h3', 'Colour: ' + start), el('div', { className: 'pick' }, colours.map(c => el('button', { type: 'button', className: 'colour', onclick: () => redraw(c, item?.size), attrs: { 'aria-pressed': c === start } }, swatch(c), c)))),
+      el('section', { style: 'margin-top:18px' }, h('h3', 'Size'), sizes, finderBox(s, start, () => redraw(start))), act,
+      el('section', {}, h('h2', 'About this style'), s.about && p(s.about, 'lead'), sum(s.fabric && ['Fabric', s.fabric], ['Stretch', { None: 'No stretch', Slight: 'A little stretch', Stretchy: 'Very stretchy' }[s.stretch] || 'No stretch'], s.care && ['Care', s.care], s.chart.some(c => c.length > 0) && ['Length', [...new Set([s.chart.find(c => c.length > 0).length, s.chart.at(-1).length])].filter(Boolean).join(' to ') + ' inches']), p('Exchanges are open for ' + plural(shop.exchangeDays, 'day') + ' after delivery.', 'small')), chat('Hello, I have a question about ' + s.name + '.')))));
+  const want = here(start).find(i => i.size === (picked || (f.state === 'fits' ? f.size : ''))) || (here(start).length === 1 ? here(start)[0] : null);
+  if (want) pick(want);
+}
+function actions(s, i, f) {
+  const wrong = f.state === 'fits' && f.size !== i.size && f.roomier !== i.size && tell('warn', '', 'By your measurements, ' + f.size + ' is your size in this style.');
+  const add = pre => { const had = bag.find(l => l.sku === i.sku && l.pre === pre), max = pre ? i.pre : i.left; if (had) { if (had.qty >= max) return note('You have all ' + max + ' in your bag.'); had.qty++; } else bag.push({ sku: i.sku, qty: 1, pre, finder: f.state === 'fits' && [f.size, f.roomier].includes(i.size) }); saveBag(); location.hash = '#/bag'; };
+  if (i.left > 0) return [wrong, button('Add ' + i.size + ' to bag', () => add(false))].filter(Boolean);
+  if (i.pre > 0) return [wrong, tell('', 'Pre-order: ' + (i.day ? 'expected around ' + sayDay(i.day, { day: 'numeric', month: 'long' }) : 'we will confirm the date'), 'Pay ' + Math.round(shop.deposit * 100) + '% now, which is ' + naira(s.price * shop.deposit) + '. Pay the rest and delivery when it arrives.'), button('Pre-order ' + i.size, () => add(true))].filter(Boolean);
+  const name = el('input', { autocomplete: 'given-name', maxLength: 40, value: keep.get('me')?.name || '' }), phone = el('input', { type: 'tel', autocomplete: 'tel', value: keep.get('me')?.phone || '' }), error = errorLine(), go = el('button', { className: 'main', textContent: 'Tell me when it is back' });
+  return [el('form', { noValidate: true, onsubmit: async e => { e.preventDefault(); const r = await working(go, error, 'Saving…', () => ask('joinWaiting', [{ sku: i.sku, name: name.value, phone: phone.value }])); if (r?.item) { keep.set('me', { ...keep.get('me'), name: name.value, phone: phone.value }); e.target.replaceWith(tell('good', 'You are on the list', 'We will message you on WhatsApp when ' + r.item + ' is back.')); } } }, h('h3', i.size + ' is sold out'), field('Your name', name), field('WhatsApp number', phone), error, go)];
+}
+
+// ---- bag and checkout. Items here now and pre-orders are separate orders, because they arrive at different times.
+function bagLines(pre) { return bag.filter(l => !!l.pre === pre).map(l => ({ l, ...(find(l.sku) || {}) })); }
+function cleanBag() { // Something may have sold since it was added
+  const was = JSON.stringify(bag); bag = bag.filter(l => { const x = find(l.sku), max = x ? (l.pre ? x.i.pre : x.i.left) : 0; if (x && l.pre && x.i.left > 0) { l.pre = false; l.qty = Math.min(l.qty, x.i.left); return true; } l.qty = Math.min(l.qty, max); return l.qty > 0; });
+  if (JSON.stringify(bag) !== was) { saveBag(); return true; } return false;
+}
+function bagPage() {
+  const changed = cleanBag();
+  if (!bag.length) return page(h('h1', 'Your bag is empty'), changed && tell('warn', '', 'What you chose has sold out.'), link('See all styles', '#/'));
+  const part = pre => { const list = bagLines(pre); if (!list.length) return null; const sub = list.reduce((t, x) => t + x.l.qty * x.s.price, 0);
+    return el('section', {}, h('h2', pre ? 'Pre-order' : 'Here now'), el('ul', { className: 'rows' }, list.map(({ l, s, i }) => { const set = d => { l.qty += d; if (l.qty < 1) bag = bag.filter(x => x !== l); saveBag(); const y = scrollY; bagPage(); scrollTo(0, y); }; return el('li', { className: 'line' }, el('a', { href: '#/style/' + s.id, attrs: { 'aria-label': s.name } }, picture(s.photos[0], s.category, i.colour, s.name)), el('div', {}, el('strong', { textContent: s.name }), p(i.colour + ', ' + i.size, 'small'), el('div', { className: 'step' }, el('button', { type: 'button', textContent: '−', onclick: () => set(-1), attrs: { 'aria-label': 'One less' } }), el('b', { textContent: l.qty }), el('button', { type: 'button', textContent: '+', disabled: l.qty >= (pre ? i.pre : i.left), onclick: () => set(1), attrs: { 'aria-label': 'One more' } }))), el('b', { textContent: naira(l.qty * s.price) })); })),
+      sum(['Items', naira(sub)], pre && ['Deposit now (' + Math.round(shop.deposit * 100) + '%)', naira(sub * shop.deposit), 'all']), link(pre ? 'Pre-order these' : 'Order these', pre ? '#/checkout/pre' : '#/checkout/now')); };
+  page(h('h1', 'Your bag'), changed && tell('warn', 'Your bag has changed', 'Something sold out, or there are fewer left.'), bagLines(false).length && bagLines(true).length ? p('These are two orders, because the pre-order arrives later.', 'lead') : null, part(false), part(true), link('Keep looking', '#/', 'other'));
+}
+function checkout(pre) {
+  cleanBag(); const list = bagLines(pre);
+  if (!list.length) return bagPage();
+  checkoutKey = checkoutKey || [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const me = keep.get('me') || {}, sub = list.reduce((t, x) => t + x.l.qty * x.s.price, 0), name = el('input', { autocomplete: 'name', maxLength: 40, value: me.name || '' }), phone = el('input', { type: 'tel', autocomplete: 'tel', value: me.phone || '' }), area = choose([['', 'Choose your area'], ...shop.areas.map(a => [a.name, a.name + ', ' + (a.fee ? naira(a.fee) : 'free')])], shop.areas.some(a => a.name === me.area) ? me.area : ''), address = el('textarea', { autocomplete: 'street-address', maxLength: 160, value: me.address || '' }), found = choose([['Website', 'Choose one (optional)'], 'Instagram', 'TikTok', 'WhatsApp Status', 'Facebook', ['Referral', 'A friend told me'], 'Other']);
+  const full = tick('Pay everything now instead of a deposit'), save = tick('Save my measurements with my details, so you can help me choose next time'), news = tick('Tell me on WhatsApp when something new comes in my size'), measured = Object.keys(body).length > 0;
+  const error = errorLine(), go = el('button', { className: 'main', textContent: pre ? 'Place pre-order' : 'Place order' }), money = el('div'), addressRow = field('Delivery address', address, 'Street, bus stop and landmark');
+  const fee = () => shop.areas.find(a => a.name === area.value)?.fee ?? null, total = () => sub + (fee() || 0);
+  const draw = () => { const a = shop.areas.find(x => x.name === area.value), now = pre && !full.box.checked ? Math.round(sub * shop.deposit) : total(); addressRow.hidden = /pickup/i.test(area.value); money.replaceChildren(sum(['Items', naira(sub)], ['Delivery', fee() === null ? 'Choose your area' : fee() ? naira(fee()) + (a.time ? ', ' + a.time : '') : 'Free'], ['Total', naira(total()), 'all'], pre && ['Pay now', naira(now)], pre && !full.box.checked && ['Pay when it arrives', naira(total() - now)])); };
+  area.onchange = full.box.onchange = draw; draw();
+  page(link('Back to bag', '#/bag', 'plain'), h('h1', pre ? 'Your pre-order' : 'Your order'), el('ul', { className: 'rows' }, list.map(({ l, s, i }) => el('li', { style: 'padding:9px 0' }, l.qty + ' x ' + s.name + ', ' + i.colour + ', ' + i.size))),
+    el('form', { noValidate: true, onsubmit: async e => {
+      e.preventDefault(); if (fee() === null) { error.textContent = 'Choose your delivery area.'; return; }
+      const r = await working(go, error, 'Placing your order…', () => ask('placeOrder', [{ key: checkoutKey, pre, full: full.box.checked, lines: list.map(({ l, s }) => ({ sku: l.sku, qty: l.qty, price: s.price, finder: !!l.finder })), name: name.value, phone: phone.value, area: area.value, address: /pickup/i.test(area.value) ? '' : address.value, found: found.value, total: total(), body, save: save.box.checked, news: news.box.checked }]));
+      if (!r) return; if (r.refresh) { await loadShop().catch(() => {}); checkoutKey = ''; location.hash = '#/bag'; note(r.message); return; }
+      if (!r.id) return;
+      keep.set('me', { name: name.value, phone: phone.value, area: area.value, address: address.value }); orders[r.id] = phone.value; keep.set('orders', orders); bag = bag.filter(l => !!l.pre !== pre); saveBag(); checkoutKey = ''; loadShop().catch(() => {}); fresh = r; location.hash = '#/order/' + r.id;
+    } }, field('Your name', name), field('WhatsApp number', phone, 'We send your order updates here'), field('Delivery area', area), addressRow, field('How did you find us?', found), pre && full.row, measured && save.row, news.row, money, error, go, p('No payment on this page. Next you see our bank details and make a transfer. We keep your items for ' + (shop.holdMinutes % 60 ? plural(shop.holdMinutes, 'minute') : plural(shop.holdMinutes / 60, 'hour')) + '.', 'small')));
+}
+
+// ---- the order page
+let fresh = null;
+function findPage(id = '') {
+  const num = el('input', { value: id, autocapitalize: 'characters', placeholder: 'KM-' }), phone = el('input', { type: 'tel', autocomplete: 'tel', value: keep.get('me')?.phone || '' }), error = errorLine(), go = el('button', { className: 'main', textContent: 'Open my order' }), mine = Object.keys(orders).reverse().slice(0, 5);
+  page(h('h1', 'My order'), !id && mine.length ? el('section', { style: 'margin-top:14px' }, h('h2', 'Orders from this phone'), el('ul', { className: 'rows' }, mine.map(x => el('li', {}, link(x, '#/order/' + x, 'plain'))))) : null,
+    el('form', { noValidate: true, onsubmit: async e => { e.preventDefault(); const r = await working(go, error, 'Looking…', () => ask('getOrder', [num.value, phone.value])); if (r?.id) { orders[r.id] = phone.value; keep.set('orders', orders); fresh = r; if (location.hash === '#/order/' + r.id) orderPage(r.id); else location.hash = '#/order/' + r.id; } } }, field('Order number', num), field('Phone number you ordered with', phone), error, go), chat('Hello, I need help with my order.'));
+}
+async function orderPage(id) {
+  const mine = ++seq, phone = orders[id]; let v = fresh?.id === id ? fresh : null; fresh = null;
+  if (!phone) return findPage(id);
+  if (!v) { page(p('Opening your order…')); try { v = await ask('getOrder', [id, phone]); } catch (e) { if (mine === seq) page(h('h1', 'We could not open this order'), tell('bad', '', e.message), button('Try again', () => orderPage(id)), button('Use another phone number', () => { delete orders[id]; findPage(id); }, 'other')); return; } }
+  if (mine === seq) drawOrder(v, phone);
+}
+const STAGE = { 'Taking Orders': 'We are collecting pre-orders', 'Paid Supplier': 'We have ordered it from our supplier', Shipped: 'It has been shipped to us', Customs: 'It is with customs', Cancelled: 'This shipment was cancelled. We will message you.' };
+function drawOrder(v, phone) {
+  const good = ['Paid', 'Part Paid'].includes(v.pay), waiting = v.stage && good, error = errorLine(), first = v.pay === 'Pending', closed = ['Expired', 'Refunded'].includes(v.pay) && !v.claimed;
+  const claim = async (btn, receipt) => { const r = await working(btn, error, 'Sending…', () => ask('claimPaid', [v.id, phone, receipt])); if (r?.id) { drawOrder(r, phone); note(receipt ? 'Receipt sent.' : 'Thank you. We are checking our bank.'); } };
+  const file = () => { const inp = el('input', { type: 'file', accept: 'image/*' }), b = el('label', { className: 'other file' }, el('span', { textContent: v.claimed ? 'Send your receipt' : 'Send a receipt instead' }), inp); inp.onchange = async () => { if (!inp.files[0]) return; const t = b.firstChild; error.textContent = ''; t.textContent = 'Sending…'; try { const r = await ask('claimPaid', [v.id, phone, await shrink(inp.files[0])]); drawOrder(r, phone); note('Receipt sent.'); } catch (x) { error.textContent = x.message; t.textContent = 'Try again'; } }; return b; };
+  const left = el('p', { className: 'lead' }), tickTime = () => { const m = Math.ceil((v.until - Date.now()) / 60000); left.textContent = m > 0 ? 'We keep your items until ' + clock(v.until) + (m < 600 ? ', ' + (m > 90 ? Math.round(m / 60) + ' hours' : plural(m, 'minute')) + ' from now.' : '.') : 'The time has ended. If you have paid, tell us below.'; };
+  const payBox = v.due > 0 && !closed && el('section', {}, h('h2', v.claimed ? 'We are checking our bank' : (first ? v.pre && v.due < v.total ? 'Pay your deposit' : 'Pay by bank transfer' : 'Your item is here. Pay the balance')), v.claimed ? p('You told us you have paid ' + naira(v.due) + '. We will confirm on WhatsApp once we see it.', 'lead') : [first && left, bankBox(v.bank, v.due), p('Put ' + v.id + ' as the transfer note if your bank app has one.', 'small'), button('I have paid ' + naira(v.due), e => claim(e.currentTarget))], file(), error);
+  const steps = [['Order placed', shortDay(v.day), true], [v.pre && !(v.pay === 'Paid' && !v.stage) ? 'Deposit seen' : 'Payment seen', '', good]];
+  if (v.pre) steps.push(['Arrived at our shop', waiting ? STAGE[v.stage.status] + (v.stage.day && v.stage.status !== 'Cancelled' ? '. Expected around ' + sayDay(v.stage.day, { day: 'numeric', month: 'long' }) : '') : '', good && !v.stage], ['Balance paid', v.balance > 0 && good ? naira(v.balance) + ' left' : '', good && v.balance <= 0]);
+  const pickup = /pickup/i.test(v.area);
+  steps.push([pickup ? 'Packed and ready for you' : 'Packed', '', ['Packed', 'With Rider', 'Delivered'].includes(v.delivery)], !pickup && ['With the rider', v.rider ? v.rider.name : '', ['With Rider', 'Delivered'].includes(v.delivery)], [pickup ? 'Picked up' : 'Delivered', '', v.delivery === 'Delivered']);
+  steps.splice(0, steps.length, ...steps.filter(Boolean));
+  const now = steps.findIndex(x => !x[2]);
+  page(p(v.id, 'small'), h('h1', closed ? (v.pay === 'Refunded' ? 'This order was cancelled' : 'This order has ended') : v.delivery === 'Delivered' ? (/pickup/i.test(v.area) ? 'Enjoy it, ' : 'Delivered. Enjoy it, ') + v.name : v.claimed ? 'Thank you, ' + v.name : first ? 'Almost yours, ' + v.name : waiting ? 'Your pre-order is confirmed' : v.due > 0 ? 'Your item has arrived, ' + v.name : 'Your order is confirmed'),
+    closed && v.pay === 'Expired' && [tell('warn', 'We did not see a payment in time', 'The items went back on sale. If you already paid, tell us and we will check.'), button('I already paid', e => claim(e.currentTarget)), error, link('Order again', '#/', 'other')],
+    v.late > 0 && waiting && tell('warn', 'Your pre-order is late by ' + plural(v.late, 'day'), 'Sorry. We will message you with a new date. If you would rather have a refund, tell us.'),
+    payBox, !closed && el('section', {}, h('h2', 'Where it is'), el('ol', { className: 'stages' }, steps.map((x, n) => el('li', { className: x[2] ? 'did' : n === now ? 'now' : '' }, x[0], x[1] && el('span', { className: 'small', textContent: x[1] })))), v.rider?.phone && link('Call the rider', 'tel:+' + v.rider.phone, 'other')),
+    exchangePart(v, phone),
+    el('section', {}, h('h2', 'What you ordered'), el('ul', { className: 'rows' }, v.items.map(i => el('li', { className: 'line' }, picture(i.photo, i.category, i.colour, i.name), el('div', {}, el('strong', { textContent: i.name }), p(i.colour + ', ' + i.size + (i.qty > 1 ? ', ' + i.qty + ' pieces' : ''), 'small')), el('b', { textContent: naira(i.qty * i.price) })))), sum(['Items', naira(v.sub)], v.discount > 0 && ['Discount', naira(-v.discount)], [/pickup/i.test(v.area) ? 'Pickup' : 'Delivery to ' + v.area, v.fee ? naira(v.fee) : 'Free'], ['Total', naira(v.total), 'all'], v.paid > 0 && ['Paid', naira(v.paid)])),
+    chat('Hello, this is about my order ' + v.id + '.'));
+  if (first && !v.claimed) { tickTime(); timer = setInterval(tickTime, 20000); }
+}
+const REASON = { 'Too Small': 'It is too small', 'Too Big': 'It is too big', 'Changed Mind': 'I changed my mind', 'Wrong Item': 'You sent the wrong item', Damaged: 'It came damaged', 'Not As Pictured': 'It does not look like the picture' }, WHERE = { Requested: 'We will answer you soon.', Approved: 'Approved. Please send the item back unworn, with the tags on.', 'Item Received': 'We have your item. Your exchange is next.', Completed: 'Done.', Declined: 'We could not accept this one. Please message us.' };
+function exchangePart(v, phone) {
+  const mine = v.exchanges.length > 0 && el('ul', { className: 'rows' }, v.exchanges.map(e => el('li', { style: 'padding:11px 0' }, el('strong', { textContent: (v.items.find(i => i.sku === e.sku)?.name || 'Item') + ': ' + (e.outcome === 'Refund' ? 'refund' : 'exchange') + (e.size ? ' for ' + e.size : '') }), p(WHERE[e.status] || '', 'small'))));
+  if (!v.exchangeUntil) return mine && el('section', {}, h('h2', 'Your exchange'), mine);
+  const free = v.items.filter(i => v.exchanges.filter(e => e.sku === i.sku && e.status !== 'Declined').length < i.qty), box = el('div');
+  const form = () => {
+    const item = choose(free.map(i => [i.sku, i.name + ', ' + i.colour + ', ' + i.size])), reason = choose([['', 'Choose one'], ...Object.entries(REASON)]), want = el('select'), text = el('textarea', { maxLength: 200 }), refund = tick('I want a refund instead'), error = errorLine(), go = el('button', { className: 'main', textContent: 'Ask for this' }), wantRow = field('What do you want instead?', want), fault = () => ['Wrong Item', 'Damaged', 'Not As Pictured'].includes(reason.value);
+    const draw = () => { const it = v.items.find(i => i.sku === item.value), s = styleOf(it.style), list = s ? s.items.filter(i => i.left > 0) : []; want.replaceChildren(new Option(list.length ? 'Choose a size and colour' : 'Nothing else in this style now', ''), ...list.map(i => new Option(i.colour + ', ' + i.size, i.sku))); }, seen = () => { refund.row.hidden = !fault(); if (!fault()) refund.box.checked = false; wantRow.hidden = refund.box.checked; };
+    item.onchange = draw; reason.onchange = refund.box.onchange = seen; draw(); seen();
+    return el('form', { noValidate: true, onsubmit: async e => { e.preventDefault(); if (!reason.value) { error.textContent = 'Choose the reason.'; return; } const r = await working(go, error, 'Sending…', () => ask('askExchange', [v.id, phone, { sku: item.value, reason: reason.value, refund: refund.box.checked, newSku: want.value, note: text.value }])); if (r?.id) { drawOrder(r, phone); note('Sent. We will answer on WhatsApp.'); } else if (r?.refresh) { await loadShop().catch(() => {}); draw(); } } }, field('Item', item), field('What is wrong?', reason), refund.row, wantRow, field('Anything else? (optional)', text), error, go, p('The item must be unworn, with its tags. You pay delivery for a size change. We pay if it was our mistake.', 'small'));
+  };
+  return el('section', {}, h('h2', mine ? 'Your exchange' : 'Does it fit?'), mine, free.length > 0 && p('You can ask for an exchange until ' + longDay(v.exchangeUntil) + '.', 'lead'), free.length > 0 && button('Ask for an exchange', e => { e.currentTarget.replaceWith(box); box.append(form()); }, 'other'));
+}
+
+// ---- which page
+async function route() {
+  seq++; const [, name = '', id = ''] = location.hash.replace('#', '').split('/');
+  if (!shop) { try { await loadShop(); } catch (e) { return page(h('h1', 'The shop did not open'), tell('bad', '', e.message), button('Try again', route)); } }
+  drawBag();
+  ({ style: () => stylePage(id), bag: bagPage, checkout: () => checkout(id === 'pre'), order: () => orderPage(decodeURIComponent(id)), find: () => findPage(), size: sizePage }[name] || home)();
+}
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
