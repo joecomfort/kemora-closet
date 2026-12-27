@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7A2E1F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Shop Manager</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23F7CF3E'/><path d='M50 44v-6q9-2 8-10t-9-6-8 8M50 44l34 26q2 6-4 6H20q-6 0-4-6z' fill='none' stroke='%237A2E1F' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+<style>
+body{padding-bottom:84px}
+.page{padding-top:18px;max-width:760px}
+h1{font-size:28px}h2{font-size:20px}
+.top{background:var(--brand);border:0;color:#fff}.top b{color:#fff}.top :focus-visible{outline-color:var(--tape)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bar div{display:flex;max-width:760px;margin:auto}
+.bar button{flex:1;min-height:58px;border:0;background:none;color:var(--soft);font-size:14px;padding:0 2px;white-space:nowrap;border-top:3px solid transparent}
+.bar button[aria-current=page]{color:var(--ink);font-weight:700;border-top-color:var(--brand)}
+.bar i{font-style:normal;background:var(--brand);color:#fff;border-radius:10px;padding:1px 6px;font-size:12px;margin-left:3px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;width:100%;min-height:60px;padding:11px 0;border:0;background:none;text-align:left}
+.item.pic{grid-template-columns:52px 1fr auto}.item .shot,.item .sketch{border-radius:4px}
+.item strong,.item span{display:block;overflow-wrap:anywhere}.item span{font-size:14px;color:var(--soft)}
+.item>b{font-variant-numeric:tabular-nums;text-align:right}
+.chip{font-size:13px!important;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--mist);color:var(--ink)!important;white-space:nowrap;display:inline-block!important}
+.chip.warn{background:#FCEBD3;color:var(--warn)!important}.chip.good{background:#DDF1E5;color:var(--good)!important}.chip.bad{background:#FBE3E3;color:var(--bad)!important}
+dialog{border:0;padding:0;width:min(100%,560px);max-width:none;max-height:92dvh;margin:auto auto 0;border-radius:14px 14px 0 0;color:var(--ink)}
+dialog::backdrop{background:rgb(35 24 21/.55)}
+.dlg{padding:18px 18px 34px}.dlg header{display:flex;justify-content:space-between;align-items:start;gap:14px}.dlg header button{flex:none}
+.dlg section{margin-top:26px}
+@media (min-width:700px){dialog{margin:auto;border-radius:14px}}
+.big{font-size:36px;font-weight:700;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.none{padding:14px 0;color:var(--soft)}
+.sub{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:3px 18px 6px}.sub button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:#fff;font-weight:600}.sub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}
+td button{min-width:44px;min-height:40px;border:1.5px solid var(--line);border-radius:5px;background:#fff}td button.z{color:var(--bad);border-style:dashed}td button.s{background:#FCEBD3}
+td .field{min-width:58px;min-height:44px;padding:4px 6px;margin:0;text-align:center}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.pics div{position:relative}.pics button{position:absolute;right:3px;top:3px;min-width:34px;min-height:34px;border:0;border-radius:50%;background:#fff;font-size:18px;line-height:1}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.file:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+.picks{display:flex;flex-wrap:wrap;gap:0 16px}.picks .tick{margin-top:10px}
+#note{bottom:96px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><b id="name">Shop Manager</b><button type="button" id="more" hidden>More</button></div></header>
+<main id="view" class="wrap page"></main>
+<nav class="bar" id="nav" aria-label="Sections" hidden><div></div></nav>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dlg"></div></dialog>
+<div id="note" role="status" hidden></div>
+<script src="../app.js"></script>
+<script>
+let pin = '', D = null, tab = 'orders', search = '', cash = null, period = 30, people = 'new', newStyle = '', told = null, stockView = 'All';
+const HOURS_IN = 12; // Signs out by itself after this many hours
+const saved = { get() { try { const x = JSON.parse(localStorage.getItem('kemora_pin')); return x && Date.now() - x.at < HOURS_IN * 36e5 ? x.pin : ''; } catch (e) { return ''; } }, set(v) { try { v ? localStorage.setItem('kemora_pin', JSON.stringify({ pin: v, at: Date.now() })) : localStorage.removeItem('kemora_pin'); } catch (e) { /* private browsing */ } } };
+const order = id => D.orders.find(o => o.id === id), style = id => D.styles.find(s => s.id === id), ship = id => D.shipments.find(s => s.id === id), piece = sku => D.stock.find(k => k.sku === sku), stockOf = id => D.stock.filter(k => k.style === id);
+const add = (list, f) => list.reduce((t, x) => t + f(x), 0), firstName = n => String(n).split(' ')[0], itemsOf = o => o.lines.map(l => (l.qty > 1 ? l.qty + ' x ' : '') + l.name + ', ' + l.colour + ', ' + l.size).join('; ');
+const newKey = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+const rows = (list, none) => list.length ? el('ul', { className: 'rows' }, list.map(x => el('li', {}, x))) : p(none, 'none');
+const section = (title, ...kids) => el('section', {}, h('h2', title), ...kids);
+const chip = (text, kind = '') => el('span', { className: 'chip ' + kind, textContent: text });
+const input = (type, value = '', x = {}) => el('input', { type, value: value ?? '', ...x }), number = (value, x) => input('number', value || '', { inputMode: 'decimal', min: 0, ...x }), n = i => Number(i.value || 0);
+
+// ---- talking to the Sheet
+async function run(btn, error, action, args) {
+  const r = await working(btn, error, 'Saving…', () => ask(action, [args], pin));
+  if (!r || !r.data) return null;
+  D = r.data; cash = null; told = null; draw(); return r.done;
+}
+async function login(given, error, btn) { const d = await working(btn, error, 'Opening…', () => ask('load', [{}], given)); if (!d?.orders) return; pin = given; saved.set(pin); D = d; draw(); }
+function loginPage() {
+  $('nav').hidden = $('more').hidden = true;
+  const box = input('password', '', { inputMode: 'numeric', autocomplete: 'current-password' }), error = errorLine(), go = el('button', { className: 'main', textContent: 'Open' });
+  $('view').replaceChildren(h('h1', 'Shop Manager'), el('form', { onsubmit: e => { e.preventDefault(); login(box.value.trim(), error, go); } }, field('Your PIN', box, 'It is in the Settings tab of your Sheet. Do not share it.'), error, go));
+}
+function signOut() { saved.set(''); location.reload(); }
+
+// ---- pop-up sheet
+function sheet(title, ...kids) {
+  const d = $('dlg');
+  d.firstElementChild.replaceChildren(el('header', {}, Object.assign(h('h2', title), { id: 'dlgt' }), button('Close', () => d.close(), 'plain')), ...kids.flat(9).filter(Boolean));
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+const close = () => $('dlg').close();
+$('dlg').onclick = e => { if (e.target === $('dlg')) close(); };
+const finish = done => { close(); note(done.text); };
+/** A form in the pop-up. save returns the arguments, then after(done) runs. */
+function form(title, kids, label, action, save, after = finish) {
+  const error = errorLine(), go = el('button', { className: 'main', textContent: label }), key = newKey();
+  sheet(title, el('form', { noValidate: true, onsubmit: async e => { e.preventDefault(); let args; error.textContent = ''; go.disabled = true; try { args = await save(); } catch (x) { error.textContent = x.message; go.disabled = false; return; } const done = await run(go, error, action, { ...args, key }); if (done) after(done); } }, kids, error, go));
+}
+/** For actions that are hard to take back: the second tap does it. */
+function sure(label, again, action, args, after = finish, kind = 'other risk') {
+  const error = errorLine(), b = button(label, async () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = again; return; } const done = await run(b, error, action, args); if (done) after(done); }, kind);
+  return el('div', {}, b, error);
+}
+function quick(label, action, args, after = d => note(d.text), kind = 'main') { const error = errorLine(), b = button(label, async () => { const done = await run(b, error, action, args); if (done) after(done); }, kind); return el('div', {}, b, error); }
+
+// ---- messages: opens WhatsApp with the words ready, and notes that it was sent
+function message(label, name, to, words, noted, kind = 'other', after) {
+  const text = D.messages[name];
+  if (!text || !to.phone) return null;
+  const all = { name: firstName(to.name), business: D.shop, days: D.exchangeDays, link: D.site, ...words }, a = link(label, wa(to.phone, text.replace(/\{(\w+)\}/g, (x, k) => all[k] ?? x)), kind);
+  a.addEventListener('click', () => { ask('contacted', [{ what: name, ...noted, key: newKey() }], pin).then(r => { D = r.data; after ? after() : draw(); }).catch(() => note('The message opened, but we could not note it in your Sheet.')); });
+  return a;
+}
+const money = v => Number(v || 0).toLocaleString('en-NG'), sayLong = d => sayDay(d, { day: 'numeric', month: 'long' });
+function orderWords(o) { const s = ship(o.lines.find(l => l.pre)?.ship); return { order: o.id, product: o.lines[0].name + (o.lines.length > 1 ? ' and ' + (o.lines.length - 1) + ' more' : ''), size: o.lines[0].size, date: s?.expected >= D.today ? sayLong(s.expected) : 'a date we will confirm', time: clock(o.until), balance: money(o.balance), rider: o.rider || 'our rider', stage: s ? STAGE_SAID[s.status] || s.status : '', link: D.site + '#/order/' + o.id }; }
+const toldKey = x => x.replace(/\W/g, '').slice(0, 30);
+const orderMessage = (label, name, o, kind, what = name) => message(label + (o.told.includes(toldKey(what)) ? ' (sent)' : ''), name, o, orderWords(o), { order: o.id, what }, kind);
+
+// ---- orders
+const LOOK = { 'Waiting for payment': 'warn', 'Hold ended': 'bad', 'PACK AND SEND': 'good', 'COLLECT BALANCE': 'warn', 'BALANCE OWED': 'bad', 'ADD AMOUNT PAID': 'bad', 'SET TO REFUNDED': 'bad' }, SAY = { 'PACK AND SEND': 'Pack and send', 'COLLECT BALANCE': 'Collect balance', 'BALANCE OWED': 'Balance owed', 'ADD AMOUNT PAID': 'Add amount paid', 'SET TO REFUNDED': 'Return the money' };
+const stateOf = o => o.check ? 'Check your bank' : o.next === 'Closed' ? (o.pay === 'Refunded' ? 'Refunded' : 'Not paid') : SAY[o.next] || o.next;
+const orderItem = o => el('button', { type: 'button', className: 'item', onclick: () => orderSheet(o.id) }, el('div', {}, el('strong', { textContent: o.name }), el('span', { textContent: itemsOf(o) }), el('span', { textContent: shortDay(o.day) + ', ' + o.area })), el('div', { style: 'text-align:right' }, el('strong', { textContent: naira(o.check || o.next === 'COLLECT BALANCE' ? o.due : o.total) }), chip(stateOf(o), o.check ? 'warn' : LOOK[o.next])));
+function groupsOf() { const is = x => D.orders.filter(o => !o.check && o.next === x); return [['Check your bank', D.orders.filter(o => o.check)], ['Pack and send', is('PACK AND SEND')], ['Collect the balance', [...is('COLLECT BALANCE'), ...is('BALANCE OWED'), ...is('ADD AMOUNT PAID'), ...is('SET TO REFUNDED')]], ['On the way', is('On the way')], ['Waiting for payment', is('Waiting for payment')], ['Pre-orders waiting for a shipment', is('Waiting for shipment')]]; }
+const openExchanges = () => D.exchanges.filter(e => ['Requested', 'Approved', 'Item Received'].includes(e.status));
+function ordersPage() {
+  const box = input('search', search, { placeholder: 'Name, phone or order number' }), list = el('div'), g = groupsOf();
+  const fit = D.orders.filter(o => o.delivery === 'Delivered' && o.delivered >= D.today - 2 && !D.exchanges.some(e => e.order === o.id) && !o.told.includes('FitCheck'));
+  const fill = () => { const q = search.trim().toLowerCase(), digits = q.replace(/\D/g, '').replace(/^0/, '');
+    list.replaceChildren(...(q ? [section('Found', rows(D.orders.filter(o => (o.name + ' ' + o.id).toLowerCase().includes(q) || (digits.length > 3 && o.phone.includes(digits))).slice(0, 30).map(orderItem), 'No order like that.'))]
+      : [openExchanges().length && section('Exchanges', rows(openExchanges().map(exchangeItem))), ...g.filter(x => x[1].length).map(x => section(x[0], rows(x[1].map(orderItem)))), fit.length && section('Delivered: ask if it fits', rows(fit.map(orderItem))), section('All orders', rows(D.orders.slice(0, 25).map(orderItem), 'No orders yet.'), D.orders.length > 25 && p('Search to see older ones.', 'small'))].filter(Boolean))); };
+  box.oninput = () => { search = box.value; fill(); }; fill();
+  return [h('h1', 'Orders'), !D.bankReady && tell('bad', 'Customers cannot pay you yet', 'Fill in your bank details in the Settings tab of your Sheet.'), button('Add an order from a chat', () => addOrder(), 'other'), field('Find an order', box), list];
+}
+function orderSheet(id, done) {
+  const o = order(id); if (!o) return close();
+  const again = d => orderSheet(id, d), good = ['Paid', 'Part Paid'].includes(o.pay), open = !['Expired', 'Refunded'].includes(o.pay), send = done?.send && !(done.send === 'Order Confirmed' && o.balance > 0) ? done.send : '', waits = o.next === 'Waiting for shipment', ex = D.exchanges.filter(e => e.order === id);
+  const labels = { 'Order Confirmed': 'order confirmed', 'Pre-order Confirmed': 'pre-order confirmed', 'On The Way': 'on the way', 'Payment Not Seen': 'payment not seen', 'Payment Reminder': 'how to pay' };
+  sheet(o.name, done?.text && tell('good', '', done.text), send && orderMessage('Tell them on WhatsApp: ' + labels[send], send, o, 'main'),
+    o.check && [tell('warn', 'They say they have paid ' + naira(o.due), 'Check your bank app first. Never trust a screenshot.'), quick('I can see ' + naira(o.due) + ' in my bank', 'confirmMoney', { order: id, amount: o.due, key: newKey() }, again), quick('I cannot see it', 'notSeen', { order: id }, again, 'other')],
+    o.proofs.map((u, i) => link('Open receipt' + (i ? ' ' + (i + 1) : ''), u, 'other')),
+    !o.check && o.next === 'PACK AND SEND' && o.delivery !== 'Packed' && quick('Packed', 'delivery', { order: id, status: 'Packed' }, again), o.next === 'PACK AND SEND' && button('Give to rider', () => riderForm(o), o.delivery === 'Packed' ? 'main' : 'other'), (o.next === 'On the way' || (o.next === 'PACK AND SEND' && /pickup/i.test(o.area))) && quick(o.next === 'On the way' ? 'Delivered' : 'Picked up', 'delivery', { order: id, status: 'Delivered' }, again),
+    !o.check && ['Pending', 'Expired', 'Part Paid'].includes(o.pay) && button('Record money I have seen', () => { const a = number(o.due || o.balance || o.total); form('Money from ' + o.name, field('Amount (NGN)', a, 'Only what you can see in your bank'), 'Save', 'confirmMoney', () => ({ order: id, amount: n(a) }), again); }, 'other'),
+    el('section', {}, el('ul', { className: 'rows' }, o.lines.map(l => el('li', { className: 'item' }, el('div', {}, el('strong', { textContent: (l.qty > 1 ? l.qty + ' x ' : '') + l.name }), el('span', { textContent: l.colour + ', ' + l.size + (l.pre ? ', pre-order in ' + l.ship : '') })), el('b', { textContent: naira(l.qty * l.price) })))),
+      sum(['Order', o.id], ['Status', stateOf(o)], ['Items', naira(o.sub)], o.discount > 0 && ['Discount', naira(-o.discount)], ['Delivery', naira(o.fee)], ['Total', naira(o.total), 'all'], good && ['Paid', naira(o.paid)], good && o.balance > 0 && ['Balance', naira(o.balance)], o.next === 'Waiting for payment' && ['Kept until', (dayOfMs(o.until) === D.today ? '' : shortDay(dayOfMs(o.until)) + ', ') + clock(o.until)], ['Send to', o.area + (o.address ? ', ' + o.address : '')], o.rider && ['Rider', o.rider + (o.riderPaid ? ', paid ' + naira(o.riderPaid) : '')], o.notes && ['Note', o.notes])),
+    section('Contact', el('div', { className: 'pair' }, link('Call', 'tel:+' + o.phone, 'other'), link('WhatsApp', wa(o.phone), 'other')), !send && [o.pay === 'Pending' && orderMessage('Remind them to pay', 'Payment Reminder', o), good && !waits && o.balance > 0 && orderMessage('Ask for the balance', 'Pre-order Arrived', o), waits && orderMessage('Pre-order confirmed', 'Pre-order Confirmed', o), o.next === 'PACK AND SEND' && orderMessage('Order confirmed', 'Order Confirmed', o), o.next === 'On the way' && orderMessage('On the way', 'On The Way', o), o.delivery === 'Delivered' && orderMessage('Ask if it fits', 'Fit Check', o), o.delivery === 'Delivered' && orderMessage('Ask for a review', 'Review Request', o)]),
+    ex.length > 0 && section('Exchanges', rows(ex.map(exchangeItem))), o.delivery === 'Delivered' && button('Start an exchange', () => exchangeForm(o), 'other'),
+    open && o.delivery !== 'Delivered' && section('Change', button('Give a discount', () => { const a = number(o.discount); form('Discount for ' + o.name, field('Discount (NGN)', a, 'Taken off the items'), 'Save', 'discount', () => ({ order: id, amount: n(a) }), again); }, 'other'), o.delivery !== 'With Rider' && sure('Cancel this order', good ? 'Yes, cancel it and return ' + naira(o.paid) : 'Yes, cancel it', 'cancelOrder', { order: id }, again)));
+}
+const dayOfMs = ms => Math.floor((ms + 3600000) / 864e5);
+function riderForm(o) { const last = D.orders.find(x => x.rider), a = input('text', last?.rider), b = input('tel', last?.riderPhone ? '+' + last.riderPhone : ''), c = number(''); form('Give to rider', [field('Rider name', a), field('Rider phone', b, 'The customer sees this on their order page'), field('What you pay the rider (NGN)', c, 'The customer pays ' + naira(o.fee) + ' for delivery')], 'With the rider', 'delivery', () => ({ order: o.id, status: 'With Rider', rider: a.value, riderPhone: b.value, riderPaid: n(c) }), d => orderSheet(o.id, d)); }
+function addOrder() {
+  const phone = input('tel'), name = input('text'), area = choose(D.areas.map(a => [a.name, a.name + ', ' + (a.fee ? naira(a.fee) : 'free')])), address = el('textarea', { maxLength: 160 }), pre = tick('This is a pre-order'), paid = number(''), found = choose(['Instagram', 'WhatsApp Status', 'TikTok', 'Facebook', 'Referral', 'Website', 'Other']), lines = el('div'), info = p('', 'small');
+  const names = () => D.styles.filter(s => stockOf(s.id).some(k => pre.box.checked ? k.pre > 0 : k.left > 0));
+  const line = () => { const s = choose([['', 'Choose a style'], ...names().map(x => [x.id, x.name + ', ' + naira(x.price)])]), k = el('select'), q = number(1, { min: 1, max: 5 }), box = el('div', { className: 'line' }); k.append(new Option('Size and colour', '')); s.onchange = () => { k.replaceChildren(new Option('Size and colour', ''), ...stockOf(s.value).filter(x => pre.box.checked ? x.pre > 0 : x.left > 0).map(x => new Option(x.colour + ', ' + x.size + ' (' + (pre.box.checked ? x.pre : x.left) + ')', x.sku))); }; box.get = () => ({ sku: k.value, qty: n(q) }); box.append(field('Item', s), el('div', { className: 'pair' }, field('Size', k), field('Pieces', q))); return box; };
+  phone.onchange = () => { const d = phone.value.replace(/\D/g, '').replace(/^0/, '234'), c = D.customers.find(x => x.phone === d); info.textContent = c ? 'You know this customer: ' + c.name + (c.size ? ', ' + c.size : '') : ''; if (c) { name.value ||= c.name; address.value ||= c.address; if (D.areas.some(a => a.name === c.area)) area.value = c.area; } };
+  const start = () => lines.replaceChildren(line()); pre.box.onchange = start; start();
+  form('Add an order', [field('Customer phone', phone), info, field('Name', name), pre.row, lines, button('Add another item', () => lines.append(line()), 'plain'), field('Delivery area', area), field('Address', address), field('Found you on', found), field('Money you have seen in your bank (NGN)', paid, 'Leave empty if they have not paid')], 'Add order', 'addOrder', () => ({ phone: phone.value, name: name.value, area: area.value, address: address.value, pre: pre.box.checked, found: found.value, paid: n(paid), lines: [...lines.children].map(x => x.get()).filter(x => x.sku) }), d => orderSheet(d.order, d));
+}
+
+// ---- exchanges
+const exchangeItem = e => el('button', { type: 'button', className: 'item', onclick: () => exchangeSheet(e.id) }, el('div', {}, el('strong', { textContent: e.name }), el('span', { textContent: e.item }), el('span', { textContent: e.reason + ', wants ' + (e.outcome === 'Refund' ? 'a refund' : e.newItem ? e.newItem.split(', ').slice(1).join(', ') : 'an exchange') })), chip(e.status, { Requested: 'warn', Approved: 'good', 'Item Received': 'warn', Declined: 'bad' }[e.status] || ''));
+const otherSizes = (id, now) => [['', 'Choose'], ...stockOf(id).filter(k => k.left > 0 && k.sku !== now).map(k => [k.sku, k.colour + ', ' + k.size + ' (' + k.left + ' left)'])];
+function exchangeForm(o) {
+  const item = choose(o.lines.map(l => [l.sku, l.name + ', ' + l.colour + ', ' + l.size])), reason = choose(['Too Small', 'Too Big', 'Wrong Item', 'Damaged', 'Not As Pictured', 'Changed Mind']), refund = tick('Refund instead of an exchange'), want = el('select'), text = input('text', '', { maxLength: 200 }), draw = () => want.replaceChildren(...otherSizes(piece(item.value)?.style, item.value).map(x => new Option(x[1], x[0])));
+  item.onchange = draw; draw(); const wantRow = field('New size', want); refund.box.onchange = () => { wantRow.hidden = refund.box.checked; };
+  form('Exchange for ' + o.name, [field('Item', item), field('Reason', reason), refund.row, wantRow, field('Note', text)], 'Start exchange', 'addExchange', () => ({ order: o.id, sku: item.value, reason: reason.value, refund: refund.box.checked, newSku: want.value, note: text.value }), d => exchangeSheet(d.exchange, d));
+}
+function exchangeSheet(id, done) {
+  const e = D.exchanges.find(x => x.id === id), again = d => exchangeSheet(id, d); if (!e) return close();
+  const o = order(e.order), late = o?.delivered != null && e.day > o.delivered + D.exchangeDays, line = o?.lines.find(l => l.sku === e.sku), step = (label, args, kind) => quick(label, 'exchangeStep', { id, ...args }, again, kind), ours = ['Wrong Item', 'Damaged', 'Not As Pictured'].includes(e.reason);
+  let act = [];
+  if (e.status === 'Requested') { const now = piece(e.newSku), pick = choose(otherSizes(e.style, '')), refund = tick('Refund instead', e.outcome === 'Refund'), error = errorLine(), row = field('Size to send', pick), go = button('Approve', async () => { const d = await run(go, error, 'exchangeStep', { id, to: 'Approved', refund: refund.box.checked, newSku: pick.value }); if (d) again(d); }); if (now?.left > 0) pick.value = e.newSku; row.hidden = refund.box.checked; refund.box.onchange = () => { row.hidden = refund.box.checked; };
+    act = [late && tell('warn', '', 'They asked after your ' + plural(D.exchangeDays, 'day') + ' limit.'), ours && tell('', '', 'This is the shop\'s mistake, so you pay the delivery.'), e.newSku && !(now?.left > 0) && tell('warn', '', 'The size they asked for has sold out. Choose another one.'), refund.row, row, error, go, sure('Say no', 'Yes, say no', 'exchangeStep', { id, to: 'Declined' }, again)]; }
+  if (e.status === 'Approved') act = [p(e.outcome === 'Refund' ? 'Wait for the item to come back.' : e.newItem + ' is kept for them. Wait for the old item to come back.', 'lead'), h('h3', 'The item is back. Can you sell it again?'), el('div', { className: 'pair' }, step('Yes, it is fine', { to: 'Item Received', back: 'Yes' }), step('No, it is damaged', { to: 'Item Received', back: 'No' }, 'other')), sure('Cancel this exchange', 'Yes, cancel it', 'exchangeStep', { id, to: 'Declined' }, again)];
+  if (e.status === 'Item Received') { const a = number(e.outcome === 'Refund' ? line?.price : ''); act = [button(e.outcome === 'Refund' ? 'I have sent the refund' : 'The new size has gone out', () => form(e.outcome === 'Refund' ? 'Refund' : 'Finish the exchange', field(e.outcome === 'Refund' ? 'Amount you sent back (NGN)' : 'Extra money they paid you (NGN)', a, e.outcome === 'Refund' ? 'Send it from your bank app first' : 'For example delivery. Leave empty if none'), 'Save', 'exchangeStep', () => ({ id, to: 'Completed', refund: n(a), extra: e.outcome === 'Refund' ? 0 : n(a) }), again))]; }
+  sheet(e.name, done?.text && tell('good', '', done.text), done?.send && message('Tell them on WhatsApp: approved', 'Exchange Approved', e, { size: e.newItem ? e.newItem.split(', ').slice(1).join(', ') : 'refund' }, { order: e.order }, 'main'),
+    sum(['Exchange', e.id + ', ' + e.status], ['Item', e.item], ['Reason', e.reason], ['Wants', e.outcome === 'Refund' ? 'Refund' : e.newItem || 'Not chosen'], ['Asked on', shortDay(e.day)], e.refund > 0 && ['Refund sent', naira(e.refund)], e.extra > 0 && ['Extra paid to you', naira(e.extra)], e.notes && ['They said', e.notes]), act, el('div', { className: 'pair' }, link('WhatsApp', wa(e.phone), 'other'), o && button('See the order', () => orderSheet(o.id), 'other')));
+}
+
+// ---- styles and stock
+function stockPage() {
+  const views = ['All', 'Low or out', 'Sleeping', 'Hidden'], list = D.styles.filter(s => stockView === 'Hidden' ? !s.show : stockView === 'Sleeping' ? stockOf(s.id).some(k => k.status === 'Sleeping') : stockView === 'Low or out' ? stockOf(s.id).some(k => k.left <= 0 && k.sold > 0) : true);
+  return [h('h1', 'Stock'), button('Add a new style', () => styleForm()), el('div', { className: 'sub', attrs: { role: 'group', 'aria-label': 'Show' } }, views.map(v => el('button', { type: 'button', textContent: v, onclick: () => { stockView = v; draw(); }, attrs: { 'aria-pressed': v === stockView } }))),
+    rows(list.map(s => { const all = stockOf(s.id), here = add(all, k => k.inShop), out = all.filter(k => k.left <= 0 && k.sold > 0).length, sleep = add(all, k => k.sleeping); return el('button', { type: 'button', className: 'item pic', onclick: () => styleSheet(s.id) }, picture(s.photos[0], s.category, all[0]?.colour, s.name), el('div', {}, el('strong', { textContent: s.name }), el('span', { textContent: naira(s.price) + (s.sale ? ' (sale)' : '') + (out ? ', ' + plural(out, 'size') + ' sold out' : '') }), sleep > 0 && el('span', { textContent: naira(sleep) + ' sleeping' }), s.fit && chip(s.fit === 'small' ? 'Runs small' : 'Runs big', 'bad'), !s.show && chip('Hidden')), el('b', { textContent: here })); }), 'Nothing here.')];
+}
+function styleSheet(id, done) {
+  const s = style(id), all = stockOf(id), again = d => styleSheet(id, d), sizes = [...new Set(all.map(k => k.size))], colours = [...new Set(all.map(k => k.colour))], cost = Math.max(0, ...all.map(k => k.cost)), sleep = add(all, k => k.sleeping), measured = s.chart.some(c => c.bust || c.waist || c.hips);
+  sheet(s.name, done?.text && tell('good', '', done.text), s.fit && tell('bad', s.fit === 'small' ? 'This style runs small' : 'This style runs big', 'Two or more customers sent it back for size. Measure the garment again.'), !measured && tell('warn', 'No measurements yet', 'The Size Finder cannot help customers with this style until you add them.'),
+    sum(['Price', naira(s.price) + (s.sale ? ' (was ' + naira(s.full) + ')' : '')], cost > 0 && ['Costs you, landed', naira(cost)], cost > 0 && ['Profit on each', naira(s.price - cost)], sleep > 0 && ['Money sleeping', naira(sleep)], ['In the shop now', s.show ? 'Yes' : 'Hidden']),
+    section('Pieces free to sell', p('Tap a number to correct it.', 'small'), el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { textContent: 'Size' }), colours.map(c => el('th', { textContent: c })))), el('tbody', {}, sizes.map(z => el('tr', {}, el('td', { textContent: z }), colours.map(c => { const k = all.find(x => x.size === z && x.colour === c); return el('td', {}, k ? el('button', { type: 'button', className: k.left <= 0 ? 'z' : k.status === 'Sleeping' ? 's' : '', textContent: k.left + (k.coming ? ' +' + k.coming : ''), onclick: () => pieceSheet(k.sku), attrs: { 'aria-label': c + ', ' + z + ': ' + k.left + ' free' } }) : ''); })))))), all.some(k => k.coming) && p('+ means pieces on the way.', 'small')),
+    button('Add pieces I have now', () => receiveForm(id)), button('Garment measurements', () => chartForm(id), 'other'), button(s.sale ? 'Change or end the sale' : 'Put on sale', () => saleForm(id, cost), 'other'), s.show && button('Who should I tell about this?', () => { tab = 'people'; people = 'new'; newStyle = id; told = null; close(); draw(); }, 'other'), button('Edit details and photos', () => styleForm(id), 'other'), button('Add a colour or size', () => { const c = input('text'), z = sizePicks(s.category, sizes); form('Add a colour or size', [field('Colours', c, 'Separate with commas. You have ' + (colours.join(', ') || 'none')), z.row], 'Add', 'addSizes', () => ({ style: id, colours: c.value.trim() ? c.value.split(',') : colours, sizes: z.get() }), again); }, 'other'));
+}
+function pieceSheet(sku) {
+  const k = piece(sku), s = style(k.style), kind = choose([['Count', 'I counted what is in the shop'], ['Damaged', 'Damaged'], ['Lost', 'Lost'], ['Gift', 'Given as a gift']]), q = number(k.inShop, { step: 1 }), row = field('Pieces', q), why = input('text', '', { maxLength: 80 }); kind.onchange = () => { q.value = kind.value === 'Count' ? k.inShop : 1; };
+  form(s.name, [p(k.colour + ', ' + k.size, 'lead'), sum(['In the shop', k.inShop], ['Kept for customers', k.held], ['Free to sell', k.left], k.coming && ['On the way', k.coming], k.pre && ['Open for pre-order', k.pre], ['Sold in 30 days', k.sold30], k.inShop > 0 && ['Days without a sale', k.days]), field('What happened?', kind), row, field('Note (optional)', why)], 'Save', 'fixStock', () => ({ sku, kind: kind.value, qty: n(q), note: why.value }), d => styleSheet(k.style, d));
+}
+const sizeRankOf = z => { const names = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', '4XL', '5XL'], i = names.indexOf(z.toUpperCase()), d = /\d+/.exec(z); return i >= 0 ? i : d ? 100 + Number(d[0]) : 999; };
+function sizePicks(category, have = []) { const list = category === 'Shoes' ? ['37', '38', '39', '40', '41', '42'] : category === 'Bag' ? ['One Size'] : ['UK 6', 'UK 8', 'UK 10', 'UK 12', 'UK 14', 'UK 16', 'UK 18', 'UK 20', 'S', 'M', 'L', 'XL', '2XL', 'Free Size'], all = [...new Set([...have, ...list])].sort((a, b) => (sizeRankOf(a) < 100) - (sizeRankOf(b) < 100) || sizeRankOf(a) - sizeRankOf(b)), ticks = all.map(z => [z, tick(z, have.includes(z))]); return { row: el('div', {}, el('p', { textContent: 'Sizes', style: 'font-weight:600;margin-top:16px' }), el('div', { className: 'picks' }, ticks.map(t => t[1].row))), get: () => ticks.filter(t => t[1].box.checked).map(t => t[0]) }; }
+/** One box for each colour and size. */
+function pieceGrid(list, start = () => '') { const box = {}, sizes = [...new Set(list.map(k => k.size))], colours = [...new Set(list.map(k => k.colour))]; return { row: el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { textContent: 'Size' }), colours.map(c => el('th', { textContent: c })))), el('tbody', {}, sizes.map(z => el('tr', {}, el('td', { textContent: z }), colours.map(c => { const k = list.find(x => x.size === z && x.colour === c); if (!k) return el('td'); box[k.sku] = number(start(k), { step: 1, className: 'field' }); box[k.sku].setAttribute('aria-label', c + ', ' + z); return el('td', {}, box[k.sku]); })))))), get: () => Object.entries(box).map(([sku, i]) => ({ sku, qty: n(i) })).filter(x => x.qty) }; }
+function receiveForm(id, at) {
+  const s = style(id), x = at && ship(at), g = pieceGrid(stockOf(id)), price = number(''); form((x ? 'Add to ' + x.id : 'Add pieces') + ': ' + s.name, [g.row, field(x ? 'Supplier price for one (' + x.currency + ')' : 'What one piece cost you (NGN)', price, x ? 'Shipping and customs are added by themselves' : 'With transport to your shop')], 'Add', 'receive', () => ({ ship: at || '', price: n(price), lines: g.get() }), d => at ? shipSheet(at, d) : styleSheet(id, d));
+}
+function chartForm(id) {
+  const s = style(id), parts = ['bust', 'waist', 'hips', 'length'], box = s.chart.map(c => ({ size: c.size, ...Object.fromEntries(parts.map(k => [k, number(c[k], { step: .25, className: 'field' })])) })); box.forEach(b => parts.forEach(k => b[k].setAttribute('aria-label', b.size + ' ' + k)));
+  form('Measure: ' + s.name, [p('Lay the garment flat, measure across, then double it. Use inches. Leave a box empty if that part does not matter, for example the waist of a loose dress.'), el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['Size', 'Bust', 'Waist', 'Hips', 'Length'].map(t => el('th', { textContent: t })))), el('tbody', {}, box.map(b => el('tr', {}, el('td', { textContent: b.size }), parts.map(k => el('td', {}, b[k])))))))], 'Save measurements', 'saveChart', () => ({ style: id, rows: box.map(b => ({ size: b.size, ...Object.fromEntries(parts.map(k => [k, b[k].value])) })) }), d => styleSheet(id, d));
+}
+function saleForm(id, cost) { const s = style(id), a = number(s.sale), info = p('', 'small'), say = () => { const v = n(a); info.textContent = !v ? 'Leave empty to end the sale.' : cost && v < cost ? 'You would lose ' + naira(cost - v) + ' on each.' : cost ? 'You still make ' + naira(v - cost) + ' on each.' : ''; info.className = cost && v && v < cost ? 'err' : 'small'; }; a.oninput = say; say(); form('Sale: ' + s.name, [field('Sale price (NGN)', a, 'Normal price is ' + naira(s.full)), info], 'Save', 'setSale', () => ({ style: id, sale: n(a) }), d => styleSheet(id, d)); }
+function styleForm(id) {
+  const s = id ? style(id) : { photos: [], stretch: 'None', category: 'Dress', show: true }, name = input('text', s.name, { maxLength: 60 }), cat = choose(['Dress', 'Top', 'Skirt', 'Trousers', 'Jacket', 'Set', 'Shoes', 'Bag', 'Other'], s.category), price = number(s.full), sale = number(s.sale), fabric = input('text', s.fabric, { maxLength: 40 }), stretch = choose([['None', 'No stretch'], ['Slight', 'A little stretch'], ['Stretchy', 'Very stretchy']], s.stretch), about = el('textarea', { maxLength: 400, value: s.about || '' }), care = input('text', s.care, { maxLength: 160 }), showIt = tick('Show in the shop', s.show), video = input('url', s.video, { placeholder: 'https://' }), colours = input('text'), pics = el('div', { className: 'pics' }), error = errorLine(), sizeBox = el('div');
+  const photos = s.photos.map(url => ({ url })), drawPics = () => { pics.replaceChildren(...photos.map((f, i) => el('div', {}, el('img', { className: 'shot', src: f.url || 'data:image/jpeg;base64,' + f.data, alt: 'Photo ' + (i + 1) }), el('button', { type: 'button', textContent: '×', onclick: () => { photos.splice(i, 1); drawPics(); }, attrs: { 'aria-label': 'Remove photo ' + (i + 1) } })))); addPic.hidden = photos.length >= 4; };
+  const pick = input('file', '', { accept: 'image/*', multiple: true }), addPic = el('label', { className: 'other file' }, 'Add photos', pick); pick.onchange = async () => { error.textContent = ''; for (const f of [...pick.files].slice(0, 4 - photos.length)) try { photos.push({ data: await shrink(f) }); } catch (x) { error.textContent = x.message; } pick.value = ''; drawPics(); }; drawPics();
+  let film = null; const filmPick = input('file', '', { accept: 'video/*' }), filmLabel = el('span', { textContent: 'Add a short video' }), addFilm = el('label', { className: 'other file' }, filmLabel, filmPick); filmPick.onchange = () => { const f = filmPick.files[0]; if (!f) return; if (f.size > 15e6) { error.textContent = 'That video is too large. Use one of about 10 seconds.'; return; } film = f; filmLabel.textContent = 'Video ready: ' + f.name.slice(0, 30); };
+  let z = sizePicks(s.category, []); const drawSizes = () => { z = sizePicks(cat.value, []); sizeBox.replaceChildren(z.row); }; cat.onchange = drawSizes; if (!id) drawSizes();
+  form(id ? 'Edit: ' + s.name : 'New style', [p('Photos (up to 4). The first one is the cover.', 'small'), pics, addPic, error, field('Name', name), field('Category', cat), el('div', { className: 'pair' }, field('Price (NGN)', price), field('Sale price', sale)), field('Fabric', fabric), field('How much does it stretch?', stretch, 'The Size Finder uses this'), !id && [field('Colours', colours, 'Separate with commas'), sizeBox], field('Description', about), field('Care', care), addFilm, field('Or paste a TikTok, Instagram or YouTube link', video), showIt.row], id ? 'Save' : 'Add style', 'saveStyle', async () => {
+    if (!name.value.trim() || !n(price)) throw new Error('Enter the name and the price.'); if (!id && (!colours.value.trim() || !z.get().length)) throw new Error('Enter the colours and tick the sizes.');
+    for (const f of photos) if (!f.url) { note('Sending the photos…'); f.url = (await ask('uploadPhoto', [{ data: f.data }], pin)).url; }
+    if (film) { note('Sending the video. This can take a minute…'); const b = await new Promise((yes, no) => { const r = new FileReader(); r.onload = () => yes(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(film); }); video.value = (await ask('uploadVideo', [{ data: b }], pin)).url; film = null; }
+    return { id, name: name.value, category: cat.value, price: n(price), sale: n(sale), fabric: fabric.value, stretch: stretch.value, about: about.value, care: care.value, show: showIt.box.checked, photos: photos.map(f => f.url), video: video.value.trim(), ...(id ? {} : { colours: colours.value.split(','), sizes: z.get() }) };
+  }, d => styleSheet(d.style, d));
+}
+
+// ---- shipments and pre-orders
+const STAGE_SAID = { 'Taking Orders': 'we are still collecting orders', 'Paid Supplier': 'we have ordered it from our supplier', Shipped: 'it has been shipped to us', Customs: 'it is with customs', Arrived: 'it is here' }, NEXT = { 'Taking Orders': 'Paid Supplier', 'Paid Supplier': 'Shipped', Shipped: 'Arrived', Customs: 'Arrived' }, DOING = { 'Paid Supplier': 'I have paid the supplier', Shipped: 'It has been shipped', Customs: 'It is with customs', Arrived: 'It has arrived' };
+const moved = {}; // Shipments whose date the owner has just put back
+const inShip = id => D.orders.filter(o => ['Paid', 'Part Paid'].includes(o.pay) && o.lines.some(l => l.ship === id));
+function arrivingPage() {
+  const open = D.shipments.filter(s => !['Arrived', 'Cancelled'].includes(s.status)), old = D.shipments.filter(s => !open.includes(s));
+  const item = s => { const who = inShip(s.id), owed = add(who, o => o.balance); return el('button', { type: 'button', className: 'item', onclick: () => shipSheet(s.id) }, el('div', {}, el('strong', { textContent: s.supplier + (s.from ? ', ' + s.from : '') }), el('span', { textContent: s.id + ', ' + plural(s.pieces, 'piece') + (who.length ? ', ' + plural(who.length, 'pre-order') : '') }), open.includes(s) && el('span', { textContent: (s.expected ? 'Expected ' + shortDay(s.expected) : 'No date yet') + (owed ? ', ' + naira(owed) + ' to collect' : '') })), chip(s.late ? plural(s.late, 'day') + ' late' : s.status, s.late ? 'bad' : s.status === 'Arrived' ? 'good' : s.status === 'Cancelled' ? 'bad' : 'warn')); };
+  return [h('h1', 'Arriving'), button('Add a shipment', () => shipForm()), section('On the way', rows(open.map(item), 'Nothing on the way.')), old.length > 0 && section('Before', rows(old.slice(0, 15).map(item)))];
+}
+function shipForm(id) {
+  const s = id ? ship(id) : { currency: 'USD', open: true }, sup = input('text', s.supplier), from = input('text', s.from), cur = choose([...new Set([s.currency, 'USD', 'NGN', 'CNY', 'GBP', 'EUR', 'TRY'])], s.currency), rate = number(id && s.currency !== 'NGN' ? s.rate : ''), date = input('date', s.expected ? isoDay(s.expected) : ''), a = number(s.shipping), b = number(s.customs), c = number(s.other), open = tick('Let customers pre-order from it', s.open), rateRow = field('Naira for 1 unit of that money', rate, 'The rate you paid, for example 1,500'); cur.onchange = () => { rateRow.hidden = cur.value === 'NGN'; }; cur.onchange();
+  form(id ? 'Edit ' + id : 'New shipment', [field('Supplier', sup), field('Coming from', from), field('Money you pay in', cur), rateRow, field('Expected in your shop', date), field('Shipping (NGN)', a), field('Customs (NGN)', b), field('Other costs (NGN)', c, 'You can fill these in later. They are shared across all the pieces'), open.row], 'Save', 'saveShipment', () => ({ id, supplier: sup.value, from: from.value, currency: cur.value, rate: n(rate), expected: date.value ? dayFrom(date.value) : '', shipping: n(a), customs: n(b), other: n(c), open: open.box.checked }), d => { if (d.later) moved[d.shipment] = true; shipSheet(d.shipment, d); });
+}
+function shipSheet(id, done) {
+  const s = ship(id), who = inShip(id), again = d => shipSheet(id, d), open = !['Arrived', 'Cancelled'].includes(s.status), next = NEXT[s.status], by = {};
+  s.lines.forEach(l => { const k = l.item.split(', ')[0]; (by[k] ||= []).push(l); });
+  const name = o => s.status === 'Arrived' ? (o.balance > 0 ? 'Pre-order Arrived' : 'Order Confirmed') : s.late || moved[id] ? 'Pre-order Late' : 'Pre-order Stage', what = open && (s.late || moved[id]) ? 'Late' + s.expected : 'Stage' + s.status;
+  const pick = choose([['', 'Choose a style'], ...D.styles.map(x => [x.id, x.name])]); pick.onchange = () => { if (pick.value) receiveForm(pick.value, id); };
+  sheet(s.supplier, done?.text && tell('good', '', done.text), s.late > 0 && tell('bad', plural(s.late, 'day') + ' late', 'Set a new expected date first, then tell your customers.'),
+    sum(['Shipment', s.id], ['Stage', s.status], open && ['Expected', s.expected ? longDay(s.expected) : 'No date yet'], s.arrived && ['Arrived', longDay(s.arrived)], ['Pieces', s.pieces], s.each > 0 && ['Shipping and customs on each piece', naira(s.each)], open && ['Pre-orders', s.open ? 'Open' : 'Closed'], who.length && ['Balances to collect', naira(add(who, o => o.balance)), 'all'], s.updated && ['Last update sent', shortDay(s.updated)]),
+    open && (next === 'Arrived' ? sure(DOING[next], 'Yes, add ' + plural(s.pieces, 'piece') + ' to my shop', 'shipmentStatus', { id, status: next }, again, 'main') : quick(DOING[next], 'shipmentStatus', { id, status: next }, again)), s.status === 'Shipped' && quick(DOING.Customs, 'shipmentStatus', { id, status: 'Customs' }, again, 'other'), open && button(s.late ? 'Set a new date' : 'Edit date and costs', () => shipForm(id), 'other'),
+    who.length > 0 && section('Customers in this shipment', p('Tap to send each one an update on WhatsApp.', 'small'), rows(who.map(o => el('div', { className: 'item' }, el('div', {}, el('strong', { textContent: o.name }), el('span', { textContent: o.lines.filter(l => l.ship === id).map(l => l.name + ', ' + l.size).join('; ') + (o.balance > 0 ? ', owes ' + naira(o.balance) : ', paid in full') }), el('button', { type: 'button', className: 'plain', textContent: 'See the order', onclick: () => orderSheet(o.id) })), o.delivery === 'Delivered' ? chip('Delivered', 'good') : message(o.told.includes(toldKey(what)) ? 'Sent' : 'Tell', name(o), o, orderWords(o), { order: o.id, shipment: id, what }, 'plain', () => { draw(); shipSheet(id); }) || '')))),
+    section('What is in it', Object.keys(by).length ? el('ul', { className: 'rows' }, Object.entries(by).map(([k, l]) => el('li', { className: 'item' }, el('div', {}, el('strong', { textContent: k }), el('span', { textContent: l.map(x => x.item.split(', ').slice(1).join(' ') + ': ' + x.qty).join(', ') })), el('b', { textContent: add(l, x => x.qty) })))) : p('No pieces yet.', 'none'), open && field('Add pieces', pick)),
+    open && sure('Cancel this shipment', who.length ? 'Yes, cancel it. I will refund ' + plural(who.length, 'customer') : 'Yes, cancel it', 'shipmentStatus', { id, status: 'Cancelled' }, again));
+}
+
+// ---- people: who to tell, the waiting list, customers
+function peoplePage() {
+  const views = [['new', 'New arrival'], ['wait', 'Waiting list'], ['all', 'Customers']], body = el('div');
+  const page = [h('h1', 'People'), el('div', { className: 'sub', attrs: { role: 'group', 'aria-label': 'Show' } }, views.map(v => el('button', { type: 'button', textContent: v[1], onclick: () => { people = v[0]; draw(); }, attrs: { 'aria-pressed': v[0] === people } }))), body];
+  if (people === 'new') {
+    const pick = choose([['', 'Choose a style'], ...D.styles.filter(s => s.show && stockOf(s.id).some(k => k.left > 0 || k.pre > 0)).map(s => [s.id, s.name])], newStyle), out = el('div'); pick.onchange = () => { newStyle = pick.value; told = null; draw(); };
+    body.append(p('Choose a style. You get the people who said yes to messages, whose size is here, and who have not bought it.', 'lead'), field('Style', pick), out);
+    if (newStyle && told?.style !== newStyle) { out.append(p('Looking for people…', 'none')); ask('tellList', [{ style: newStyle }], pin).then(r => { told = r; if (tab === 'people') draw(); }).catch(e => out.replaceChildren(tell('bad', '', e.message))); }
+    else if (newStyle) { const s = style(newStyle); out.append(section(plural(told.people.length, 'person', 'people') + ' to tell', rows(told.people.map(x => { const name = x.now ? 'New Arrival' : 'Pre-order Open', a = message('Tell', name, x, { product: s.name, size: x.size, price: money(s.price), link: D.site + '#/style/' + s.id }, { customer: x.phone }, 'plain', () => { told.people = told.people.filter(y => y !== x); told.recent++; draw(); }); return el('div', { className: 'item' }, el('div', {}, el('strong', { textContent: x.name }), el('span', { textContent: x.size + (x.measured ? ', by their measurements' : ', their usual size') + (x.now ? '' : ', pre-order') }), el('span', { textContent: x.colours.join(' or ') })), a || ''); }), 'Nobody to tell for this style now.'), told.recent > 0 && p(plural(told.recent, 'person', 'people') + ' left out because you messaged them this week.', 'small'), p('WhatsApp can block numbers that message many people fast. Send a few, wait, then send more.', 'small'))); }
+  }
+  if (people === 'wait') body.append(section('Waiting for something', rows([...D.waiting].sort((a, b) => (b.left > 0) - (a.left > 0) || a.day - b.day).map(w => { const s = style(w.style), words = { product: w.product, size: w.size, price: money(s?.price), link: D.site + '#/style/' + w.style }; return el('div', { className: 'item' }, el('div', {}, el('strong', { textContent: w.name }), el('span', { textContent: w.item }), el('span', { textContent: 'Since ' + shortDay(w.day) + (w.left > 0 ? ', here now: ' + w.left : w.pre > 0 ? ', open for pre-order' : ', not here yet') })), w.left > 0 || w.pre > 0 ? message('Tell', w.left > 0 ? 'Back In Stock' : 'Pre-order Open', w, words, { wait: w.n, sku: w.sku }, 'plain') : quick('Remove', 'waitStatus', { wait: w.n, sku: w.sku, status: 'Stopped' }, undefined, 'plain')); }), 'Nobody is waiting.')));
+  if (people === 'all') { const box = input('search', search, { placeholder: 'Name or phone' }), list = el('div'), fill = () => { const q = search.trim().toLowerCase(), d = q.replace(/\D/g, '').replace(/^0/, ''); list.replaceChildren(rows([...D.customers].sort((a, b) => b.spent - a.spent).filter(c => !q || c.name.toLowerCase().includes(q) || (d.length > 3 && c.phone.includes(d))).slice(0, 40).map(c => el('button', { type: 'button', className: 'item', onclick: () => customerForm(c) }, el('div', {}, el('strong', { textContent: c.name }), el('span', { textContent: [c.size, plural(c.orders, 'order'), c.last && 'last ' + shortDay(c.last)].filter(Boolean).join(', ') })), el('b', { textContent: naira(c.spent) }))), 'No customer like that.')); }; box.oninput = () => { search = box.value; fill(); }; fill(); body.append(field('Find a customer', box), list); }
+  return page;
+}
+function customerForm(c) {
+  const name = input('text', c.name), size = input('text', c.size), saves = tick('They agreed that I keep their measurements', c.saves), b = number(c.bust, { step: .25 }), w = number(c.waist, { step: .25 }), hp = number(c.hips, { step: .25 }), three = el('div', { className: 'three' }, field('Bust', b), field('Waist', w), field('Hips', hp)), news = tick('They want new arrival messages', c.news), notes = input('text', c.notes, { maxLength: 200 }); three.hidden = !c.saves; saves.box.onchange = () => { three.hidden = !saves.box.checked; };
+  form(c.name, [el('div', { className: 'pair' }, link('Call', 'tel:+' + c.phone, 'other'), link('WhatsApp', wa(c.phone), 'other')), sum(['Orders', c.orders], ['Spent', naira(c.spent)]), field('Name', name), field('Usual size', size), saves.row, three, news.row, p('If they reply STOP, untick this.', 'small'), field('Note', notes)], 'Save', 'saveCustomer', () => ({ phone: c.phone, name: name.value, size: size.value, saves: saves.box.checked, bust: n(b), waist: n(w), hips: n(hp), news: news.box.checked, notes: notes.value }));
+}
+
+// ---- money
+function moneyPage() {
+  const pick = choose([[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last 12 months']], period), out = el('div'); pick.onchange = () => { period = Number(pick.value); cash = null; draw(); };
+  if (!cash) { out.append(p('Adding it up…', 'none')); const want = period; ask('money', [{ from: D.today - want, to: D.today }], pin).then(r => { if (want === period) { cash = r; if (tab === 'money') draw(); } }).catch(e => out.replaceChildren(tell('bad', '', e.message))); }
+  else { const c = cash, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '0%', cats = [...new Set(c.sizes.map(z => z.category))];
+    out.append(el('section', { style: 'margin-top:18px' }, p('Real profit'), p(naira(c.profit), 'big'), p('After stock, shipping, customs, riders, refunds and expenses. ' + plural(c.orders, 'order') + '.', 'small'), sum(['Sales', naira(c.sales)], ['What the stock cost you', naira(c.gross - c.sales)], c.discounts && ['Discounts', naira(c.discounts)], c.exchanges && ['Exchanges and refunds', naira(c.exchanges)], ['Delivery fees less riders', naira(c.delivery)], c.damaged && ['Damaged, lost or gifts', naira(c.damaged)], ['Other expenses', naira(c.expenses)], ['Real profit', naira(c.profit), 'all'])),
+      button('Add an expense', () => expenseForm()), c.owed > 0 && tell('warn', naira(c.owed) + ' still to collect', 'Balances on pre-orders.'),
+      section('Money sleeping in your stock', p(naira(c.sleeping), 'big'), p(pct(c.sleeping, c.stock) + ' of your stock, ' + naira(c.stock) + ', has had no sale for a long time. A sale turns it back into cash.', 'small'), rows(c.sleepers.slice(0, 8).map(x => el('button', { type: 'button', className: 'item', onclick: () => saleForm(x.style, x.cost) }, el('div', {}, el('strong', { textContent: x.name }), el('span', { textContent: plural(x.pieces, 'piece') + ', ' + naira(x.price) + (x.sale ? ' (on sale)' : '') + ', costs you ' + naira(x.cost) }), el('span', { textContent: plural(x.days, 'day') + ' without a sale. Tap to set a sale price' })), el('b', { textContent: naira(x.value) }))), 'Nothing is sleeping. Well done.')),
+      section('Buy these again', rows(c.restock.slice(0, 10).map(x => el('div', { className: 'item' }, el('div', {}, el('strong', { textContent: x.item }), el('span', { textContent: x.sold30 + ' sold in 30 days, ' + x.sold + ' in all' })), chip(x.status, 'bad'))), 'Nothing to restock.')),
+      section('Which sizes really sell', p('Use this when you choose sizes for the next shipment.', 'small'), cats.map(k => { const list = c.sizes.filter(z => z.category === k); return el('details', {}, el('summary', { textContent: k, style: 'min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer' }), el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['Size', 'Bought', 'Sold', 'Left', 'Sold %'].map(t => el('th', { textContent: t })))), el('tbody', {}, list.map(z => el('tr', {}, [z.size, z.received, z.sold, z.left, pct(z.sold, z.received)].map(t => el('td', { textContent: t })))))))); })),
+      section('Does the Size Finder help?', sum(['Wrong size without it', c.finder.without.wrong + ' of ' + c.finder.without.sold + ' (' + pct(c.finder.without.wrong, c.finder.without.sold) + ')'], ['Wrong size with it', c.finder.with.wrong + ' of ' + c.finder.with.sold + ' (' + pct(c.finder.with.wrong, c.finder.with.sold) + ')']), c.unpaid > 0 && p(plural(c.unpaid, 'order') + ' in this period ended because nobody paid.', 'small')),
+      section('Expenses', rows(c.spent.map(x => el('button', { type: 'button', className: 'item', onclick: () => sheet(x.category, sum(['Amount', naira(x.amount)], ['Date', longDay(x.day)], x.notes && ['Note', x.notes]), sure('Remove this expense', 'Yes, remove it', 'removeExpense', x)) }, el('div', {}, el('strong', { textContent: x.category }), el('span', { textContent: shortDay(x.day) + (x.notes ? ', ' + x.notes : '') })), el('b', { textContent: naira(x.amount) }))), 'No expenses in this period.'))); }
+  return [h('h1', 'Money'), field('Show', pick), out];
+}
+function expenseForm() { const cat = choose([['Ads', 'Ads'], ['Packaging', 'Packaging'], ['Photoshoot', 'Photoshoot'], ['Data and Phone', 'Data and phone'], ['Staff', 'Staff'], ['Rent', 'Rent'], ['Market Transport', 'Market transport'], ['Other', 'Other']]), a = number(''), d = input('date', isoDay(D.today), { max: isoDay(D.today) }), t = input('text', '', { maxLength: 100 }); form('Add an expense', [field('For', cat), field('Amount (NGN)', a), field('Date', d), field('Note', t), p('Do not add stock, shipping, customs or riders here. They are already counted.', 'small')], 'Save', 'addExpense', () => ({ category: cat.value, amount: n(a), day: dayFrom(d.value), note: t.value })); }
+
+// ---- frame
+const PAGES = { orders: ['Orders', ordersPage], stock: ['Stock', stockPage], arriving: ['Arriving', arrivingPage], people: ['People', peoplePage], money: ['Money', moneyPage] };
+function draw() {
+  $('nav').hidden = $('more').hidden = false; $('name').textContent = D.shop;
+  const g = groupsOf(), counts = { orders: g[0][1].length + g[1][1].length + openExchanges().filter(e => e.status !== 'Approved').length, arriving: D.shipments.filter(s => s.late).length, people: D.waiting.filter(w => w.left > 0).length };
+  $('nav').firstElementChild.replaceChildren(...Object.entries(PAGES).map(([k, v]) => el('button', { type: 'button', onclick: () => { if (tab !== k) search = ''; tab = k; draw(); scrollTo(0, 0); }, attrs: tab === k ? { 'aria-current': 'page' } : {} }, v[0], counts[k] ? el('i', { textContent: counts[k] }) : '')));
+  $('view').replaceChildren(...PAGES[tab][1]().flat(9).filter(Boolean));
+}
+$('more').onclick = () => sheet('More', button('Get the latest', async e => { try { const b = e.currentTarget; b.textContent = 'Opening…'; D = await ask('load', [{}], pin); cash = told = null; draw(); close(); } catch (x) { note(x.message); } }), link('Open my shop', D.site, 'other'), button('Sign out', signOut, 'other'), p('Bank details and your PIN can only be changed in the Settings tab of your Sheet. This protects your money if someone finds your PIN.', 'small'));
+(async () => { const x = saved.get(); if (!x) return loginPage(); $('view').replaceChildren(p('Opening your shop…')); try { D = await ask('load', [{}], x); pin = x; draw(); } catch (e) { if (e.lost) { $('view').replaceChildren(h('h1', 'No network'), tell('bad', '', e.message), button('Try again', () => location.reload())); } else { saved.set(''); loginPage(); } } })();
+</script>
+</body>
+</html>
